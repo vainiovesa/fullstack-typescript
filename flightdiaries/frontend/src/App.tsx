@@ -4,6 +4,10 @@ import entryService from "./services/entryService";
 
 function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [newEntryComment, setNewEntryComment] = useState("");
+  const [newEntryDate, setNewEntryDate] = useState("");
+  const [newEntryWeather, setNewEntryWeather] = useState("");
+  const [newEntryVisibility, setNewEntryVisibility] = useState("");
 
   useEffect(() => {
     entryService.getAll().then((initialEntries) => {
@@ -11,9 +15,61 @@ function App() {
     });
   }, []);
 
+  const entryCreation = (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    const entryToAdd = {
+      weather: newEntryWeather,
+      date: newEntryDate,
+      visibility: newEntryVisibility,
+      comment: newEntryComment,
+      id: String(entries.length + 1),
+    };
+    entryService.create(entryToAdd).then((returnedEntry) => {
+      setEntries(entries.concat(returnedEntry));
+    });
+    setNewEntryComment("");
+    setNewEntryDate("");
+    setNewEntryWeather("");
+    setNewEntryVisibility("");
+  };
+
   return (
     <>
       <h2>Flight diaries</h2>
+      <form onSubmit={entryCreation}>
+        <label>
+          date
+          <input
+            value={newEntryDate}
+            onChange={(event) => setNewEntryDate(event.target.value)}
+          />
+        </label>
+        <br />
+        <label>
+          weather
+          <input
+            value={newEntryWeather}
+            onChange={(event) => setNewEntryWeather(event.target.value)}
+          />
+        </label>
+        <br />
+        <label>
+          visibility
+          <input
+            value={newEntryVisibility}
+            onChange={(event) => setNewEntryVisibility(event.target.value)}
+          />
+        </label>
+        <br />
+        <label>
+          comment
+          <input
+            value={newEntryComment}
+            onChange={(event) => setNewEntryComment(event.target.value)}
+          />
+        </label>
+        <button type="submit">add</button>
+      </form>
       <ul>
         {entries.map((entry) => (
           <li key={entry.id}>
