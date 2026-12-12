@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { type Entry } from "./types";
 import entryService from "./services/entryService";
+import axios from "axios";
 
 function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -8,12 +9,20 @@ function App() {
   const [newEntryDate, setNewEntryDate] = useState("");
   const [newEntryWeather, setNewEntryWeather] = useState("");
   const [newEntryVisibility, setNewEntryVisibility] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     entryService.getAll().then((initialEntries) => {
       setEntries(initialEntries);
     });
   }, []);
+
+  const notify = (message: string) => {
+    setErrorMessage(message);
+    setTimeout(() => {
+      setErrorMessage("");
+    }, 10000);
+  };
 
   const entryCreation = (event: React.SyntheticEvent) => {
     event.preventDefault();
@@ -22,20 +31,36 @@ function App() {
       date: newEntryDate,
       visibility: newEntryVisibility,
       comment: newEntryComment,
-      id: String(entries.length + 1),
     };
-    entryService.create(entryToAdd).then((returnedEntry) => {
-      setEntries(entries.concat(returnedEntry));
-    });
-    setNewEntryComment("");
-    setNewEntryDate("");
-    setNewEntryWeather("");
-    setNewEntryVisibility("");
+    entryService
+      .create(entryToAdd)
+      .then((returnedEntry) => {
+        setEntries(entries.concat(returnedEntry));
+        setNewEntryComment("");
+        setNewEntryDate("");
+        setNewEntryWeather("");
+        setNewEntryVisibility("");
+      })
+      .catch((error) => {
+        if (axios.isAxiosError(error)) {
+          if (error.response) {
+            const problems = error.response.data.error
+              .map((err: { path: string; message: string }) => {
+                return "Invalid " + err.path + ", " + err.message;
+              })
+              .join(", ");
+            notify(problems);
+          }
+        } else {
+          console.log(error);
+        }
+      });
   };
 
   return (
     <>
       <h2>Flight diaries</h2>
+      {errorMessage && <p style={{ color: "red" }}>{errorMessage}</p>}
       <form onSubmit={entryCreation}>
         <label>
           date
