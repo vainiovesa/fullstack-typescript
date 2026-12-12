@@ -65,25 +65,90 @@ function App() {
         <label>
           date
           <input
+            type="date"
             value={newEntryDate}
             onChange={(event) => setNewEntryDate(event.target.value)}
           />
         </label>
         <br />
         <label>
-          weather
-          <input
-            value={newEntryWeather}
-            onChange={(event) => setNewEntryWeather(event.target.value)}
-          />
+          weather <br />
+          <label>
+            sunny
+            <input
+              type="radio"
+              value="sunny"
+              onChange={(event) => setNewEntryWeather(event.target.value)}
+            />
+          </label>
+          <label>
+            rainy
+            <input
+              type="radio"
+              value="rainy"
+              onChange={(event) => setNewEntryWeather(event.target.value)}
+            />
+          </label>
+          <label>
+            cloudy
+            <input
+              type="radio"
+              value="cloudy"
+              onChange={(event) => setNewEntryWeather(event.target.value)}
+            />
+          </label>
+          <label>
+            stormy
+            <input
+              type="radio"
+              value="stormy"
+              onChange={(event) => setNewEntryWeather(event.target.value)}
+            />
+            <label>
+              windy
+              <input
+                type="radio"
+                value="windy"
+                onChange={(event) => setNewEntryWeather(event.target.value)}
+              />
+            </label>
+          </label>
         </label>
         <br />
         <label>
-          visibility
-          <input
-            value={newEntryVisibility}
-            onChange={(event) => setNewEntryVisibility(event.target.value)}
-          />
+          visibility <br />
+          <label>
+            great
+            <input
+              type="radio"
+              value="great"
+              onChange={(event) => setNewEntryVisibility(event.target.value)}
+            />
+          </label>
+          <label>
+            good
+            <input
+              type="radio"
+              value="good"
+              onChange={(event) => setNewEntryVisibility(event.target.value)}
+            />
+          </label>
+          <label>
+            ok
+            <input
+              type="radio"
+              value="ok"
+              onChange={(event) => setNewEntryVisibility(event.target.value)}
+            />
+          </label>
+          <label>
+            poor
+            <input
+              type="radio"
+              value="poor"
+              onChange={(event) => setNewEntryVisibility(event.target.value)}
+            />
+          </label>
         </label>
         <br />
         <label>
