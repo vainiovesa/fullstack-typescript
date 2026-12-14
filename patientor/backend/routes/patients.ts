@@ -11,6 +11,13 @@ router.get("/", (_req, res) => {
   res.send(data);
 });
 
+router.get("/:id", (req, res) => {
+  const id = req.params.id;
+  const data = patientService.getPatients();
+  const patient = data.find((p) => p.id === id);
+  res.send(patient);
+});
+
 router.post(
   "/",
   newPatientParser,
