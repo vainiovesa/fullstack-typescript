@@ -10,8 +10,8 @@ const PatientInfo = () => {
   useEffect(() => {
     const fetchPatientList = async () => {
       if (id) {
-        const patient = await patientService.getOne(id);
-        setPatient(patient);
+        const patientInfo = await patientService.getOne(id);
+        setPatient(patientInfo);
       }
     };
     void fetchPatientList();
@@ -21,13 +21,34 @@ const PatientInfo = () => {
     return <div>Loading...</div>;
   }
 
+  const { name, ssn, occupation, dateOfBirth, gender, entries } = patient;
+
   return (
     <div>
-      <h2>{patient.name}</h2>
-      ssn: {patient.ssn} <br />
-      occupation: {patient.occupation} <br />
-      date of birth: {patient.dateOfBirth} <br />
-      gender: {patient.gender}
+      <h2>{name}</h2>
+      ssn: {ssn} <br />
+      occupation: {occupation} <br />
+      date of birth: {dateOfBirth} <br />
+      gender: {gender}
+      {entries.length !== 0 && (
+        <div>
+          <h3>Entries</h3>
+          {entries.map(({ date, description, diagnosisCodes }) => {
+            return (
+              <div>
+                {date} {description}
+                {diagnosisCodes && (
+                  <ul>
+                    {diagnosisCodes.map((dc) => (
+                      <li>{dc}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
