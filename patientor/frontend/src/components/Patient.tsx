@@ -1,13 +1,31 @@
 import { useParams } from "react-router-dom";
-import { type Patient, type Diagnosis } from "../types";
+import { type Patient, type Entry } from "../types";
 import patientService from "../services/patients";
-import diagnoseService from "../services/diagnoses";
 import { useEffect, useState } from "react";
+import { HealtCheck, OccupationalHealthcare, Hospital } from "./Entries";
+
+const assertNever = (value: never): never => {
+  throw new Error(
+    `Unhandled discriminated union member: ${JSON.stringify(value)}`,
+  );
+};
+
+const EntryDetails = ({ entry }: { entry: Entry }) => {
+  switch (entry.type) {
+    case "HealthCheck":
+      return <HealtCheck {...entry} />;
+    case "OccupationalHealthcare":
+      return <OccupationalHealthcare {...entry} />;
+    case "Hospital":
+      return <Hospital {...entry} />;
+    default:
+      return assertNever(entry);
+  }
+};
 
 const PatientInfo = () => {
   const id = useParams().id;
   const [patient, setPatient] = useState<Patient | null>(null);
-  const [diagnoses, setDiagnoses] = useState<Diagnosis[] | null>(null);
 
   useEffect(() => {
     const fetchPatientList = async () => {
@@ -18,14 +36,6 @@ const PatientInfo = () => {
     };
     void fetchPatientList();
   }, [id]);
-
-  useEffect(() => {
-    const fetchPatientList = async () => {
-      const diagnosesInfo = await diagnoseService.getAll();
-      setDiagnoses(diagnosesInfo);
-    };
-    void fetchPatientList();
-  }, []);
 
   if (!patient) {
     return <div>Loading...</div>;
@@ -43,26 +53,9 @@ const PatientInfo = () => {
       {entries.length !== 0 && (
         <div>
           <h3>Entries</h3>
-          {entries.map(({ date, description, diagnosisCodes, id }) => {
-            return (
-              <div key={id}>
-                {date} {description}
-                {diagnosisCodes && (
-                  <ul>
-                    {diagnosisCodes.map((dc) => (
-                      <li key={dc}>
-                        {dc}{" "}
-                        {(diagnoses &&
-                          diagnoses.find((d) => d.code === dc)?.name) ??
-                          "no match"}
-                        {!diagnoses && "Loading..."}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
+          {entries.map((e) => (
+            <EntryDetails key={e.id} entry={e} />
+          ))}
         </div>
       )}
     </div>
