@@ -1,8 +1,17 @@
 import { useParams } from "react-router-dom";
-import { type Patient, type Entry } from "../types";
+import { type Patient, type Entry, type EntryFormValues } from "../types";
 import patientService from "../services/patients";
 import { useEffect, useState } from "react";
 import { HealtCheck, OccupationalHealthcare, Hospital } from "./Entries";
+import AddEntryForm from "./AddEntryForm";
+import axios from "axios";
+
+const errorStyle = {
+  margin: "0.5em 0",
+  padding: "0.5em",
+  color: "white",
+  background: "red",
+};
 
 const assertNever = (value: never): never => {
   throw new Error(
@@ -26,6 +35,7 @@ const EntryDetails = ({ entry }: { entry: Entry }) => {
 const PatientInfo = () => {
   const id = useParams().id;
   const [patient, setPatient] = useState<Patient | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchPatientList = async () => {
@@ -37,9 +47,25 @@ const PatientInfo = () => {
     void fetchPatientList();
   }, [id]);
 
-  if (!patient) {
+  if (!patient || !id) {
     return <div>Loading...</div>;
   }
+
+  const submitNewEntry = async (values: EntryFormValues) => {
+    try {
+      const returned = await patientService.addEntry(id, values);
+      console.log(returned);
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        const notification = err.response?.data.error
+          .map(
+            (e: { path: string; message: string }) => `${e.path}: ${e.message}`,
+          )
+          .join(", ");
+        setError(notification);
+      }
+    }
+  };
 
   const { name, ssn, occupation, dateOfBirth, gender, entries } = patient;
 
@@ -50,6 +76,8 @@ const PatientInfo = () => {
       occupation: {occupation} <br />
       date of birth: {dateOfBirth} <br />
       gender: {gender}
+      {error && <div style={errorStyle}>{error}</div>}
+      <AddEntryForm onSubmit={submitNewEntry} />
       {entries.length !== 0 && (
         <div>
           <h3>Entries</h3>
