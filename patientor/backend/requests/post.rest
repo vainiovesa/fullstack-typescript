@@ -33,3 +33,30 @@ Content-Type: application/json
     "gender": "female",
     "occupation": "tester too"
 }
+
+###
+
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+    "description": "testing description 2",
+    "date": "2015-02-04",
+    "specialist": "tester specialist",
+    "type": "HealthCheck",
+    "healthCheckRating": 1
+}
+
+###
+
+POST http://localhost:3001/api/patients/d2773822-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+    "description": "another testing description",
+    "date": "2015-02-06",
+    "specialist": "tester specialist",
+    "type": "Hospital",
+    "diagnosisCodes": ["J10.1"],
+    "discharge": {"date": "2015-02-07", "criteria": "test criteria"}
+}

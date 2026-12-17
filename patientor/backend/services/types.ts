@@ -1,3 +1,6 @@
+import { type z } from "zod";
+import { type NewEntrySchema } from "../utils.ts";
+
 export const GenderOptions = {
   Male: "male",
   Female: "female",
@@ -41,7 +44,7 @@ interface OccupationalHealthcareEntry extends BaseEntry {
   sickLeave?: SickLeave;
 }
 
-const HealthCheckRating = {
+export const HealthCheckRating = {
   Healthy: 0,
   LowRisk: 1,
   HighRisk: 2,
@@ -60,6 +63,8 @@ export type Entry =
   | HospitalEntry
   | OccupationalHealthcareEntry
   | HealthCheckEntry;
+
+export type NewEntry = z.infer<typeof NewEntrySchema>;
 
 export interface Patient {
   id: string;
