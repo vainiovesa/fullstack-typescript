@@ -129,10 +129,12 @@ const AddEntryForm = ({ onSubmit, notify }: Props) => {
             OccupationalHealthcare
           </MenuItem>
         </Select>
-        <label>
-          Date{" "}
-          <input type="date" onChange={({ target }) => setDate(target.value)} />
-        </label>
+        <label htmlFor="date">Date</label>
+        <input
+          id="date"
+          type="date"
+          onChange={({ target }) => setDate(target.value)}
+        />
         <TextField
           label="Description"
           fullWidth
@@ -186,7 +188,7 @@ const AddEntryForm = ({ onSubmit, notify }: Props) => {
         </Select>{" "}
         <br />
         <label>
-          Discharge date{" "}
+          Discharge{" "}
           <input
             type="date"
             onChange={({ target }) => setDischargeDate(target.value)}
@@ -205,21 +207,21 @@ const AddEntryForm = ({ onSubmit, notify }: Props) => {
           onChange={({ target }) => setEmployerName(target.value)}
         />
         <label>
-          Sick leave start date{" "}
+          Sick leave start{" "}
           <input
             type="date"
             onChange={({ target }) => setSickLevaeStartDate(target.value)}
           />
         </label>{" "}
         <label>
-          Sick leave end date{" "}
+          Sick leave end{" "}
           <input
             type="date"
             onChange={({ target }) => setSickLevaeEndDate(target.value)}
           />
         </label>
         <Button type="submit" variant="contained">
-          Add entry
+          Add New Entry
         </Button>
       </form>
     </div>

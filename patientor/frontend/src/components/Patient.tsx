@@ -61,7 +61,7 @@ const PatientInfo = () => {
   const submitNewEntry = async (values: EntryFormValues) => {
     try {
       const returned = await patientService.addEntry(id, values);
-      console.log(returned);
+      setPatient({ ...patient, entries: [...patient.entries, returned] });
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const notification = err.response?.data.error
