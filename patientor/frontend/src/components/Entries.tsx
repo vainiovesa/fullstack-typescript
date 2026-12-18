@@ -112,7 +112,7 @@ export const Hospital = ({
     <div style={style}>
       <b>{date}</b> <br />
       {description} <br />
-      discharge <b>{discharge.date}</b> {discharge.criteria}
+      discharge <b>{discharge.date}</b> {discharge.criteria} <br />
       diagnose by {specialist}
       {diagnosisCodes && (
         <ul>

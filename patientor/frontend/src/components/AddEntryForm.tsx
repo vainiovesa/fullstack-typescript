@@ -1,6 +1,14 @@
-import { SyntheticEvent, useState } from "react";
-import { TextField, Button, InputLabel, Select, MenuItem } from "@mui/material";
-import { EntryFormValues, type HealthCheckRating } from "../types";
+import { SyntheticEvent, useState, useEffect } from "react";
+import { TextField, Button, InputLabel, Select } from "@mui/material";
+import MenuItem from "@mui/material/MenuItem";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import type { SelectChangeEvent } from "@mui/material/Select";
+import {
+  EntryFormValues,
+  type HealthCheckRating,
+  type Diagnosis,
+} from "../types";
+import diagnoseServise from "../services/diagnoses";
 
 interface Props {
   onSubmit: (values: EntryFormValues) => void;
@@ -13,17 +21,30 @@ const AddEntryForm = ({ onSubmit, notify }: Props) => {
   const [description, setDescription] = useState("");
   const [specialist, setSpecialist] = useState("");
   const [healthCheckRatingStr, setHealthCheckRating] = useState("0");
-  const [diagnosisCodesStr, setDiagnosisCodes] = useState("");
+  const [diagnosisCodes, setDiagnosisCodes] = useState<string[]>([]);
   const [dischargeDate, setDischargeDate] = useState("");
   const [dischargeCriteria, setDischargeCriteria] = useState("");
   const [employerName, setEmployerName] = useState("");
   const [sickLeaveStartDate, setSickLevaeStartDate] = useState("");
   const [sickLeaveEndDate, setSickLevaeEndDate] = useState("");
+  const [allDiagnosisCodes, setAllDiagnosisCodes] = useState<
+    Diagnosis[] | null
+  >(null);
+
+  useEffect(() => {
+    const fetchDiagnosisCodes = async () => {
+      const diagnosisInfo = await diagnoseServise.getAll();
+      setAllDiagnosisCodes(diagnosisInfo);
+    };
+    fetchDiagnosisCodes();
+  }, []);
+
+  if (!allDiagnosisCodes) {
+    return <div>Loading...</div>;
+  }
 
   const addEntry = (event: SyntheticEvent) => {
     event.preventDefault();
-    const diagnosisCodes =
-      diagnosisCodesStr !== "" ? diagnosisCodesStr.split(", ") : [];
     const healthCheckRating = Number(healthCheckRatingStr);
 
     const baseValues = {
@@ -73,6 +94,15 @@ const AddEntryForm = ({ onSubmit, notify }: Props) => {
           }),
       });
     }
+  };
+
+  const handleDiagnosisCodesChange = (
+    event: SelectChangeEvent<typeof diagnosisCodes>,
+  ) => {
+    const {
+      target: { value },
+    } = event;
+    setDiagnosisCodes(typeof value === "string" ? value.split(",") : value);
   };
 
   return (
@@ -135,18 +165,33 @@ const AddEntryForm = ({ onSubmit, notify }: Props) => {
             3 - Critical Risk
           </MenuItem>
         </Select>
-        <TextField
-          label="Diagnosis codes, comma separated"
-          fullWidth
-          value={diagnosisCodesStr}
-          onChange={({ target }) => setDiagnosisCodes(target.value)}
-        />
-        <TextField
-          label="Discharge date"
-          fullWidth
-          value={dischargeDate}
-          onChange={({ target }) => setDischargeDate(target.value)}
-        />
+        <InputLabel id="diagnosisCodes">Diagnosis codes</InputLabel>
+        <Select
+          labelId="diagnosisCodes"
+          id="diagnosisCodes"
+          multiple
+          value={diagnosisCodes}
+          input={<OutlinedInput label="Diagnosis codes" />}
+          onChange={(event) => {
+            console.log(event.target);
+            handleDiagnosisCodesChange(event);
+          }}
+          style={{ maxWidth: "50%" }}
+        >
+          {allDiagnosisCodes.map((dg) => (
+            <MenuItem key={dg.code} value={dg.code}>
+              {dg.code} - {dg.name}
+            </MenuItem>
+          ))}
+        </Select>{" "}
+        <br />
+        <label>
+          Discharge date{" "}
+          <input
+            type="date"
+            onChange={({ target }) => setDischargeDate(target.value)}
+          />
+        </label>
         <TextField
           label="Discharge criteria"
           fullWidth
