@@ -53,7 +53,17 @@ export type Entry =
   | OccupationalHealthcareEntry
   | HealthCheckEntry;
 
-export type EntryFormValues = Omit<HealthCheckEntry, "id">;
+type HealthCheckEntryFormValues = Omit<HealthCheckEntry, "id">;
+type HospitalEntryFormValues = Omit<HospitalEntry, "id">;
+type OccupationalHealthcareEntryFormValues = Omit<
+  OccupationalHealthcareEntry,
+  "id"
+>;
+
+export type EntryFormValues =
+  | HealthCheckEntryFormValues
+  | HospitalEntryFormValues
+  | OccupationalHealthcareEntryFormValues;
 
 export enum Gender {
   Male = "male",

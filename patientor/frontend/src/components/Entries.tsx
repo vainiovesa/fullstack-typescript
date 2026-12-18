@@ -55,6 +55,7 @@ export const OccupationalHealthcare = ({
   specialist,
   diagnosisCodes,
   employerName,
+  sickLeave,
 }: OccupationalHealthcareEntry) => {
   const [diagnoses, setDiagnoses] = useState<Diagnosis[] | null>(null);
 
@@ -80,6 +81,11 @@ export const OccupationalHealthcare = ({
             </li>
           ))}
         </ul>
+      )}
+      {sickLeave && (
+        <div>
+          Sick leave: {sickLeave.startDate} - {sickLeave.endDate}
+        </div>
       )}
     </div>
   );

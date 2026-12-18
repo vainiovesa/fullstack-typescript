@@ -51,6 +51,13 @@ const PatientInfo = () => {
     return <div>Loading...</div>;
   }
 
+  const notify = (message: string) => {
+    setError(message);
+    setTimeout(() => {
+      setError(null);
+    }, 8000);
+  };
+
   const submitNewEntry = async (values: EntryFormValues) => {
     try {
       const returned = await patientService.addEntry(id, values);
@@ -62,7 +69,7 @@ const PatientInfo = () => {
             (e: { path: string; message: string }) => `${e.path}: ${e.message}`,
           )
           .join(", ");
-        setError(notification);
+        notify(notification);
       }
     }
   };
@@ -77,7 +84,7 @@ const PatientInfo = () => {
       date of birth: {dateOfBirth} <br />
       gender: {gender}
       {error && <div style={errorStyle}>{error}</div>}
-      <AddEntryForm onSubmit={submitNewEntry} />
+      <AddEntryForm onSubmit={submitNewEntry} notify={notify} />
       {entries.length !== 0 && (
         <div>
           <h3>Entries</h3>
